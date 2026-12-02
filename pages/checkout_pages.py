@@ -44,7 +44,10 @@ class PaymentPage(BasePage):
     EXPIRATION = by_id("expirationDateET")
     SECURITY_CODE = by_id("securityCodeET")
     REVIEW_ORDER = by_desc("Saves payment info and launches screen to review checkout data")
+    NAME_ERROR = by_id("nameErrorTV")
     CARD_NUMBER_ERROR = by_id("cardNumberErrorTV")
+    EXPIRATION_ERROR = by_id("expirationDateErrorTV")
+    SECURITY_CODE_ERROR = by_id("securityCodeErrorTV")
 
     def wait_loaded(self):
         self.find(self.TITLE)

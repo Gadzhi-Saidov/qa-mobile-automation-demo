@@ -20,21 +20,22 @@ Every push runs the suite on an **Android emulator in GitHub Actions** and publi
 | CI/CD | GitHub Actions: lint → Android 14 emulator (API 34) → Allure report on GitHub Pages, nightly runs |
 | Code quality | ruff |
 
-## What's covered (20 tests)
+## What's covered (21 tests)
 
 - **Catalog:** products are listed with names and prices; sorting by name and price in both directions; product page matches the catalog
 - **Cart:** quantity controls (can't add zero items), cart badge, item count and **total = Σ price × quantity**, changing quantity in the cart, removing items, empty cart
 - **Checkout:** full purchase as a guest (login → address → payment → review → order) with **total = items + delivery** check; validation of login (empty fields, locked-out user), shipping address and card details
-- **Known bugs:** 2 defects found in the app, documented as tests (see below)
+- **Known bugs:** 3 defects found in the app, documented as tests (see below)
 
 ## Bugs found 🐞
 
 | # | Bug | Severity | Test |
 |---|---|---|---|
-| 1 | Opening the 2nd product in the catalog crashes the app ("My Demo App keeps stopping") | Critical | `test_second_product_opens` |
+| 1 | Opening the 2nd product in the catalog crashes the app ("My Demo App keeps stopping"). Root cause in the app code: a lookup array has `null` at index 1 and only 6 entries, so products after the 6th crash too | Critical | `test_second_product_opens` |
 | 2 | Adding one "Sauce Labs Bolt T-Shirt" puts **10** items in the cart | Major | `test_bolt_tshirt_quantity` |
+| 3 | Empty card number on the payment step shows no error message: the code makes the field *label* visible instead of the error text | Minor | `test_card_number_error_message` |
 
-Both tests describe the *correct* behaviour and are marked `xfail(strict=True)`: the pipeline stays green while the bug is known, and turns red as soon as it's fixed, which is the signal to remove the marker and keep the test as a regression check.
+All three tests describe the *correct* behaviour and are marked `xfail(strict=True)`: the pipeline stays green while the bug is known, and turns red as soon as it's fixed, which is the signal to remove the marker and keep the test as a regression check.
 
 ## Highlights
 

@@ -82,5 +82,6 @@ def test_card_details_required(shipping_page):
 
     payment.review_order()
 
-    assert payment.scroll_to(PaymentPage.CARD_NUMBER_ERROR).text == "Value looks invalid."
-    assert payment.is_visible(PaymentPage.TITLE, timeout=1) or payment.is_visible(PaymentPage.CARD_NUMBER)
+    for error in (PaymentPage.NAME_ERROR, PaymentPage.EXPIRATION_ERROR, PaymentPage.SECURITY_CODE_ERROR):
+        assert payment.scroll_to(error).text == "Value looks invalid."
+    assert payment.is_visible(PaymentPage.CARD_NUMBER), "user stays on the payment step"

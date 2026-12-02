@@ -35,7 +35,8 @@ def test_cart_totals(catalog, driver):
     backpack_price = backpack.price()
     backpack.set_quantity(2).add_to_cart()
     driver.back()
-    onesie = catalog.open_product(ONESIE)
+    # the cheapest product: first in the list, so no scrolling past the app's crash bug
+    onesie = catalog.sort_by("price_asc").open_product(ONESIE)
     onesie_price = onesie.price()
     onesie.add_to_cart()
 
