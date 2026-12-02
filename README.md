@@ -16,7 +16,7 @@ Every push runs the suite on an **Android emulator in GitHub Actions** and publi
 | Mobile automation | Appium 4, UiAutomator2 driver, Appium-Python-Client |
 | Test runner | pytest, pytest-rerunfailures |
 | Design | Page Object Model, explicit waits, scroll-to-element helper |
-| Reporting | Allure (steps, screenshot + UI hierarchy on failure) |
+| Reporting | Allure: Epic → Feature → Story, severity, tags, descriptions, action log, final screen of every test, UI hierarchy on failure |
 | CI/CD | GitHub Actions: lint → Android 14 emulator (API 34) → Allure report on GitHub Pages, nightly runs |
 | Code quality | ruff |
 

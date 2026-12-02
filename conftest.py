@@ -64,14 +64,16 @@ def catalog(driver) -> CatalogPage:
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
-    """Attach a screenshot and the screen's UI hierarchy to Allure when a test fails."""
+    """Attach the final screen to every test; on failure also the screen's UI hierarchy (XML)."""
     outcome = yield
     report = outcome.get_result()
-    if report.when in ("setup", "call") and report.failed:
+    if report.when == "call" or (report.when == "setup" and report.failed):
         drv = item.funcargs.get("driver")
         if drv is not None:
             try:
-                allure.attach(drv.get_screenshot_as_png(), "screenshot", allure.attachment_type.PNG)
-                allure.attach(drv.page_source, "page source", allure.attachment_type.XML)
+                name = "screenshot on failure" if report.failed else "final screen"
+                allure.attach(drv.get_screenshot_as_png(), name, allure.attachment_type.PNG)
+                if report.failed:
+                    allure.attach(drv.page_source, "page source", allure.attachment_type.XML)
             except Exception:  # noqa: BLE001 - never hide the real failure
                 pass

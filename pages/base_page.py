@@ -1,3 +1,4 @@
+import logging
 import re
 
 import allure
@@ -10,6 +11,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 import config
 
 Locator = tuple[str, str]
+log = logging.getLogger("app")
 
 
 def by_id(name: str) -> Locator:
@@ -52,12 +54,14 @@ class BasePage:
         return [e for e in self.driver.find_elements(*locator) if e.is_displayed()]
 
     def tap(self, locator: Locator) -> None:
+        log.info("tap %s", locator[1].split("/")[-1])
         self.find(locator).click()
 
     def text_of(self, locator: Locator) -> str:
         return self.find(locator).text
 
     def type(self, locator: Locator, value: str) -> None:
+        log.info("type %r into %s", value, locator[1].split("/")[-1])
         field = self.scroll_to(locator)
         field.clear()
         if value:
@@ -83,6 +87,7 @@ class BasePage:
         for _ in range(max_swipes):
             if self.is_visible(locator, timeout=1):
                 return self.find(locator, 1)
+            log.info("scroll down to find %s", locator[1].split("/")[-1][:60])
             size = self.driver.get_window_size()
             self.driver.execute_script(
                 "mobile: scrollGesture",
