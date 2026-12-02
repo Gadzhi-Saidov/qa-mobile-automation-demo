@@ -1,0 +1,2 @@
+INFO     app: tap View cart
+INFO     app: tap shoppingBt

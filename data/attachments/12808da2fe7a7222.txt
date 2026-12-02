@@ -1,0 +1,5 @@
+INFO     app: tap Increase item quantity
+INFO     app: tap Increase item quantity
+INFO     app: tap Decrease item quantity
+INFO     app: tap Decrease item quantity
+INFO     app: tap Decrease item quantity

@@ -1,0 +1,10 @@
+INFO     app: tap View cart
+INFO     app: tap Confirms products for checkout
+INFO     app: type 'bod@example.com' into nameET
+INFO     app: type '10203040' into passwordET
+INFO     app: tap Tap to login with given credentials
+INFO     app: type 'Rebecca Winter' into fullNameET
+INFO     app: type 'Mandorley 112' into address1ET
+INFO     app: type 'Truro' into cityET
+INFO     app: type '89750' into zipET
+INFO     app: type 'UK' into countryET
