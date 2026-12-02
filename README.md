@@ -20,11 +20,21 @@ Every push runs the suite on an **Android emulator in GitHub Actions** and publi
 | CI/CD | GitHub Actions: lint → Android 14 emulator (API 34) → Allure report on GitHub Pages, nightly runs |
 | Code quality | ruff |
 
-## What's covered (18 tests)
+## What's covered (20 tests)
 
 - **Catalog:** products are listed with names and prices; sorting by name and price in both directions; product page matches the catalog
 - **Cart:** quantity controls (can't add zero items), cart badge, item count and **total = Σ price × quantity**, changing quantity in the cart, removing items, empty cart
 - **Checkout:** full purchase as a guest (login → address → payment → review → order) with **total = items + delivery** check; validation of login (empty fields, locked-out user), shipping address and card details
+- **Known bugs:** 2 defects found in the app, documented as tests (see below)
+
+## Bugs found 🐞
+
+| # | Bug | Severity | Test |
+|---|---|---|---|
+| 1 | Opening the 2nd product in the catalog crashes the app ("My Demo App keeps stopping") | Critical | `test_second_product_opens` |
+| 2 | Adding one "Sauce Labs Bolt T-Shirt" puts **10** items in the cart | Major | `test_bolt_tshirt_quantity` |
+
+Both tests describe the *correct* behaviour and are marked `xfail(strict=True)`: the pipeline stays green while the bug is known, and turns red as soon as it's fixed, which is the signal to remove the marker and keep the test as a regression check.
 
 ## Highlights
 
@@ -50,7 +60,9 @@ def test_full_checkout(catalog):
 
 **Stable locators.** Elements are found by resource-id and accessibility id (content-desc), not by screen coordinates. Long forms and lists are handled by a `scroll_to()` helper, because Android only renders what's on screen.
 
-**Debugging-friendly.** A failed test gets a screenshot and the screen's UI hierarchy (XML) attached to the Allure report. The Appium server log is saved as a CI artifact.
+**Debugging-friendly.** A failed test gets a screenshot and the screen's UI hierarchy (XML) attached to the Allure report. The Appium server log is saved as a CI artifact. That's how the crash bug above was found: the attached screenshot showed the system "keeps stopping" dialog.
+
+**Stable on CI.** A fresh emulator often shows a "System UI isn't responding" dialog on top of the app; the pipeline closes system dialogs before the run, and the test setup closes any crash dialog left by a previous test.
 
 ## Project structure
 
@@ -65,7 +77,8 @@ def test_full_checkout(catalog):
 ├── tests/
 │   ├── test_catalog.py
 │   ├── test_cart.py
-│   └── test_checkout.py
+│   ├── test_checkout.py
+│   └── test_known_bugs.py # bugs found in the app (strict xfail)
 ├── conftest.py            # Appium session, app reset, failure attachments
 ├── config.py              # settings (overridable with env variables)
 ├── scripts/download_app.sh

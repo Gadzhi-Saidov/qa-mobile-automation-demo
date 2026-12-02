@@ -2,6 +2,7 @@ import allure
 import pytest
 from appium import webdriver
 from appium.options.android import UiAutomator2Options
+from appium.webdriver.common.appiumby import AppiumBy
 
 import config
 from pages.catalog_page import CatalogPage
@@ -30,6 +31,9 @@ def driver():
 def fresh_app(driver):
     """Every test starts from a clean app: no cart, not logged in, default sorting."""
     with allure.step("Reset the app to a clean state"):
+        # close the "App keeps stopping" system dialog left by a crash in the previous test
+        for button in driver.find_elements(AppiumBy.ID, "android:id/aerr_close"):
+            button.click()
         driver.execute_script("mobile: clearApp", {"appId": config.APP_PACKAGE})
         driver.activate_app(config.APP_PACKAGE)
         try:

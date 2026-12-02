@@ -4,7 +4,7 @@ import pytest
 pytestmark = allure.feature("Cart")
 
 BACKPACK = "Sauce Labs Backpack"
-BIKE_LIGHT = "Sauce Labs Bike Light"
+ONESIE = "Sauce Labs Onesie"
 
 
 @allure.title("Quantity buttons on the product page")
@@ -35,15 +35,15 @@ def test_cart_totals(catalog, driver):
     backpack_price = backpack.price()
     backpack.set_quantity(2).add_to_cart()
     driver.back()
-    light = catalog.open_product(BIKE_LIGHT)
-    light_price = light.price()
-    light.add_to_cart()
+    onesie = catalog.open_product(ONESIE)
+    onesie_price = onesie.price()
+    onesie.add_to_cart()
 
-    cart = light.open_cart()
+    cart = onesie.open_cart()
 
-    assert sorted(cart.item_names()) == sorted([BACKPACK, BIKE_LIGHT])
+    assert sorted(cart.item_names()) == sorted([BACKPACK, ONESIE])
     assert cart.items_count() == 3
-    assert cart.total() == round(2 * backpack_price + light_price, 2)
+    assert cart.total() == round(2 * backpack_price + onesie_price, 2)
 
 
 @allure.title("Changing quantity in the cart updates the total")
