@@ -71,7 +71,9 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: pytest --reruns 1 -v
+          script: |
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+            pytest --reruns 1 -v -x
 
       - uses: actions/upload-artifact@v7
         if: always()

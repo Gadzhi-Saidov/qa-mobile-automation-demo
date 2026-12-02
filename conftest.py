@@ -32,7 +32,13 @@ def fresh_app(driver):
     with allure.step("Reset the app to a clean state"):
         driver.execute_script("mobile: clearApp", {"appId": config.APP_PACKAGE})
         driver.activate_app(config.APP_PACKAGE)
-        CatalogPage(driver).wait_loaded()
+        try:
+            CatalogPage(driver).wait_loaded()
+        except Exception:
+            # make setup failures easy to debug from the CI log
+            print("current activity:", driver.current_activity)
+            print(driver.page_source[:6000])
+            raise
 
 
 @pytest.fixture
@@ -45,7 +51,7 @@ def pytest_runtest_makereport(item, call):
     """Attach a screenshot and the screen's UI hierarchy to Allure when a test fails."""
     outcome = yield
     report = outcome.get_result()
-    if report.when == "call" and report.failed:
+    if report.when in ("setup", "call") and report.failed:
         drv = item.funcargs.get("driver")
         if drv is not None:
             try:
