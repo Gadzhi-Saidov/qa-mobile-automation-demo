@@ -1,0 +1,1 @@
+INFO     app: tap View cart
