@@ -1,8 +1,11 @@
+import time
+
 import allure
 import pytest
 from appium import webdriver
 from appium.options.android import UiAutomator2Options
 from appium.webdriver.common.appiumby import AppiumBy
+from selenium.common.exceptions import WebDriverException
 
 import config
 from pages.catalog_page import CatalogPage
@@ -27,22 +30,31 @@ def driver():
     drv.quit()
 
 
+def _close_system_dialogs(driver) -> None:
+    """Close "App keeps stopping" left by a crash and "isn't responding" from a slow emulator."""
+    for button_id in ("android:id/aerr_close", "android:id/aerr_wait"):
+        for button in driver.find_elements(AppiumBy.ID, button_id):
+            button.click()
+
+
 @pytest.fixture(autouse=True)
 def fresh_app(driver):
     """Every test starts from a clean app: no cart, not logged in, default sorting."""
     with allure.step("Reset the app to a clean state"):
-        # close the "App keeps stopping" system dialog left by a crash in the previous test
-        for button in driver.find_elements(AppiumBy.ID, "android:id/aerr_close"):
-            button.click()
-        driver.execute_script("mobile: clearApp", {"appId": config.APP_PACKAGE})
-        driver.activate_app(config.APP_PACKAGE)
-        try:
-            CatalogPage(driver).wait_loaded()
-        except Exception:
-            # make setup failures easy to debug from the CI log
-            print("current activity:", driver.current_activity)
-            print(driver.page_source[:6000])
-            raise
+        for attempt in range(1, 4):
+            try:
+                _close_system_dialogs(driver)
+                driver.execute_script("mobile: clearApp", {"appId": config.APP_PACKAGE})
+                driver.activate_app(config.APP_PACKAGE)
+                CatalogPage(driver).wait_loaded()
+                return
+            except WebDriverException:
+                # CI emulators sometimes freeze for a few seconds: wait and try again
+                if attempt == 3:
+                    print("current activity:", driver.current_activity)
+                    print(driver.page_source[:6000])
+                    raise
+                time.sleep(10)
 
 
 @pytest.fixture
