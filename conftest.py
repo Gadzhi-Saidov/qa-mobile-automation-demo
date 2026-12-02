@@ -24,6 +24,7 @@ def driver():
     options.set_capability("appium:newCommandTimeout", 300)
     options.set_capability("appium:uiautomator2ServerLaunchTimeout", 120_000)
     options.set_capability("appium:adbExecTimeout", 60_000)
+    options.set_capability("appium:disableWindowAnimation", True)
 
     drv = webdriver.Remote(config.APPIUM_URL, options=options)
     yield drv
@@ -49,12 +50,33 @@ def fresh_app(driver):
                 CatalogPage(driver).wait_loaded()
                 return
             except WebDriverException:
-                # CI emulators sometimes freeze for a few seconds: wait and try again
+                # CI emulators sometimes freeze (the app hogs the UI thread):
+                # kill the app, go to the home screen, wait and try again
                 if attempt == 3:
-                    print("current activity:", driver.current_activity)
-                    print(driver.page_source[:6000])
+                    _dump_screen(driver)
                     raise
+                _force_stop_app(driver)
                 time.sleep(10)
+
+
+def _force_stop_app(driver) -> None:
+    for action in (
+        lambda: driver.terminate_app(config.APP_PACKAGE),
+        lambda: driver.press_keycode(3),  # HOME
+    ):
+        try:
+            action()
+        except WebDriverException:
+            pass
+
+
+def _dump_screen(driver) -> None:
+    """Debug output for a failed reset; must never hide the original error."""
+    try:
+        print("current activity:", driver.current_activity)
+        print(driver.page_source[:6000])
+    except WebDriverException as exc:
+        print("could not read the screen:", exc.msg)
 
 
 @pytest.fixture
